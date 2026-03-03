@@ -1,4 +1,5 @@
 import flet as ft
+import datetime 
 
 def main(page: ft.Page):
     page.title = "Gestor de Eventos"
@@ -13,6 +14,32 @@ def main(page: ft.Page):
         height=250,
         border_radius=25,
     )
+    fecha_seleccionada = ft.Text("fecha no seleccionada")
+
+    def cambiar_fecha(e):
+        if date_picker.value:
+            fecha_seleccionada.value =(
+            f"fecha: {date_picker.value.strftime('%d/%m/%Y')}"
+            )
+        page.update()
+
+    date_picker = ft.DatePicker(
+        first_date=datetime.datetime(2020, 1, 1),
+        last_date=datetime.datetime(2030, 12, 31),
+        on_change=cambiar_fecha
+    )
+
+    page.overlay.append(date_picker)
+
+    def abrir_datapicker(e):
+        date_picker.open = True
+        page.update()
+    
+    boton_fecha = ft.ElevatedButton(
+        content=ft.Text("seleccionar fecha"),
+        on_click=abrir_datapicker,
+    )
+
     #aqui puse pues el texto del titulo 
     titulo = ft.Text(
         "Registro de Eventos",
@@ -60,7 +87,6 @@ def main(page: ft.Page):
         max=8,
         divisions=7,
         label="{value} horas",
-        value=2
     )
     
     duracion_label = ft.Text("Duración estimada en horas:", size=16, weight=ft.FontWeight.W_500)
@@ -83,7 +109,7 @@ def main(page: ft.Page):
     
     #usamos un def para mostrar el resumen donde el texto que pusimos arriba y tambien para poder poner el de error, la verdad aqui me costo mucho hacerlo asi que al final le pedi a una ia que me ayudara a hacerlo por que no me salia bien pipipi
     def mostrar_resumen(e):
-        #validación: verificar que el nombre no esté vacio
+    #validación: verificar que el nombre no esté vacio
         if not nombre_evento.value or nombre_evento.value.strip() == "":
             error_text.value = "⚠️ Error: El nombre esta vacío"
             resumen_text.value = ""
@@ -96,7 +122,9 @@ def main(page: ft.Page):
 • Tipo: {tipo_evento.value}
 • Modalidad: {modalidad.value}
 • Inscripción previa: {inscripcion_texto}
+• {(fecha_seleccionada.value)}
 • Duración: {int(duracion.value)} horas"""
+
         
         page.update()
     
@@ -121,6 +149,8 @@ def main(page: ft.Page):
             inscripcion,
             duracion_label,
             duracion,
+            boton_fecha,
+            fecha_seleccionada,
             ft.Row([boton_resumen], alignment=ft.MainAxisAlignment.CENTER),
             ft.Divider(height=30, thickness=2),
             error_text,
